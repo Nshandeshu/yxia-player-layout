@@ -1,10 +1,10 @@
-// SenPlayer Style v2 — matched to SenPlayer screenshot layout.
-// Top-left: back / AirPlay / rotate / change source. Top-right: PiP / save frame / speed.
-// Above seek bar (right): audio / subtitles / danmaku / settings.
+// SenPlayer Style — bottom controls arranged from the supplied reference screenshot.
+// Top-left: back / AirPlay / rotate / change source. Top-right: PiP / save frame / speed / full screen.
+// Above seek bar: plain video information (left), audio / subtitles / danmaku / settings (right).
 // Bottom row: lock (left), transport centered, episodes (right). Thin seek bar, times at both ends.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "4.0";
+export const version = "5.0";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -44,33 +44,44 @@ export default ({ player }) => {
     icon(PictureInPicture(), size.top),
     icon(SaveFrame(), size.top),
     icon(Speed(), size.top),
+    icon(FullScreen(), size.top),
   );
 
-  const aboveBar = HStack({ spacing: 6 },
-    Spacer(),
-    icon(Audio(), size.mid),
-    Subtitles().size(size.mid),
-    icon(Danmaku(), size.mid),
-    icon(Settings(), size.mid),
+  const videoInfo = Tags({
+    look: "plain",
+    show: ["decoding", "codec", "resolution", "frameRate", "bitrate"],
+  }).size(compact ? 11 : 13).glass(false);
+  const tools = HStack({ spacing: compact ? 8 : 16 },
+    icon(Audio(), size.mid).glass(false),
+    icon(Subtitles(), size.mid).glass(false),
+    icon(Danmaku(), size.mid).glass(false),
+    icon(Settings(), size.mid).glass(false),
+  );
+  const aboveBar = ViewThatFits(
+    HStack({ spacing: 12 }, videoInfo, Spacer(), tools),
+    VStack({ spacing: 6, align: "trailing" }, videoInfo, tools),
   ).hidesWhileScrubbing();
 
   const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
-    .font(...look.time).color(color.played);
+    .font(...look.time).color(color.played).glass(false);
 
-  const transport = HStack({ spacing: compact ? 14 : 26 },
-    icon(SkipBack(), size.skip),
-    icon(PlayPause(), size.play).keepsPlace(),
-    icon(SkipForward(), size.skip),
-    icon(Next(), size.skip),
+  const symbolButton = (symbol, action, label, side = size.skip) => Button(
+    Icon(symbol).size(compact ? 22 : 26).color(color.icons).frame({ width: side, height: side }),
+    action, { label },
+  );
+  const transport = HStack({ spacing: compact ? 18 : 26 },
+    symbolButton("backward.end.fill", () => player.previous(), "上一集"),
+    icon(PlayPause(), size.play).glass(false).keepsPlace(),
+    symbolButton("forward.end.fill", () => player.next(), "下一集"),
   ).hidesWhileScrubbing();
 
-  const bottomRow = HStack({ spacing: 6 },
-    icon(Lock(), size.lock),
-    Spacer(),
+  // Separate overlay: the transport stays at the screen's centre regardless of side-button widths.
+  const bottomRow = ZStack(
+    HStack({ spacing: 0 },
+      icon(Lock(), size.lock).glass(false), Spacer(),
+      symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
+    ),
     transport,
-    Spacer(),
-    icon(FullScreen(), size.list),
-    ...(compact ? [] : [icon(Episodes({ names: false }), size.list)]),
   );
 
   const below = VStack({ spacing: 10 }, aboveBar, bar, bottomRow);
