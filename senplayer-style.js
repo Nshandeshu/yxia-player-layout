@@ -1,10 +1,9 @@
 // SenPlayer Style — bottom controls arranged from the supplied reference screenshot.
-// Top-left: back / AirPlay / rotate / change source. Top-right: PiP / save frame / speed / full screen.
-// Above seek bar: plain video information (left), audio / subtitles / danmaku / settings (right).
-// Bottom row: lock (left), transport centered, episodes (right). Thin seek bar, times at both ends.
+// Top-right: settings replaces speed. Audio / subtitles / danmaku share the native time row.
+// Bottom row: video information (left), transport centred, rotate / episodes (right).
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.1";
+export const version = "5.2";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -31,19 +30,17 @@ export default ({ player }) => {
 
   const topBar = compact ? HStack({ spacing: 4 },
     icon(Back(), size.top),
-    icon(Rotate(), size.top),
     Spacer(),
-    icon(Speed(), size.top),
+    icon(Settings(), size.top),
     icon(FullScreen(), size.top),
   ) : HStack({ spacing: 6 },
     icon(Back(), size.top),
     icon(AirPlay(), size.top),
-    icon(Rotate(), size.top),
     icon(ChangeSource(), size.top),
     Spacer(),
     icon(PictureInPicture(), size.top),
     icon(SaveFrame(), size.top),
-    icon(Speed(), size.top),
+    icon(Settings(), size.top),
     icon(FullScreen(), size.top),
   );
 
@@ -56,15 +53,14 @@ export default ({ player }) => {
     icon(Audio(), size.mid).glass(false),
     icon(Subtitles(), size.mid).glass(false),
     icon(Danmaku(), size.mid).glass(false),
-    icon(Settings(), size.mid).glass(false),
   );
-  const aboveBar = ViewThatFits(
-    HStack({ spacing: 12 }, videoInfo, Spacer(), tools),
-    VStack({ spacing: 6, align: "trailing" }, videoInfo, tools),
-  ).hidesWhileScrubbing();
 
   const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(false);
+  // Native timeRow is 36 pt; centre these buttons on the same line as its time labels.
+  const timeline = ZStack({ align: "top" }, bar,
+    HStack({ spacing: 0 }, Spacer(), tools).height(36).hidesWhileScrubbing(),
+  );
 
   const symbolButton = (symbol, action, label, side = size.skip) => Button(
     Icon(symbol).size(compact ? 22 : 26).color(color.icons).frame({ width: side, height: side }),
@@ -79,13 +75,14 @@ export default ({ player }) => {
   // Separate overlay: the transport stays at the screen's centre regardless of side-button widths.
   const bottomRow = ZStack(
     HStack({ spacing: 0 },
-      icon(Lock(), size.lock).glass(false), Spacer(),
+      videoInfo, Spacer(),
+      icon(Rotate(), size.list).glass(false),
       symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
     ),
     transport,
   );
 
-  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, aboveBar, bar, bottomRow);
+  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, timeline, bottomRow);
 
   return ZStack(
     Shade("top", look.shade.top),
