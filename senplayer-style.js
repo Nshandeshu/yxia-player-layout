@@ -1,9 +1,9 @@
 // SenPlayer Style — bottom controls arranged from the supplied reference screenshot.
-// Audio / danmaku / rotate share the time row; bottom: video information and next / episodes.
+// Audio / rotate / danmaku share the time row; bottom: video information and next / episodes.
 // No previous, play/pause or subtitle shortcut; subtitle playback is unchanged.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.4";
+export const version = "5.5";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -51,8 +51,8 @@ export default ({ player }) => {
   }).size(compact ? 11 : 13).glass(false);
   const tools = HStack({ spacing: compact ? 8 : 16 },
     icon(Audio(), size.mid).glass(false),
-    icon(Danmaku(), size.mid).glass(false),
     icon(Rotate(), size.mid).glass(false),
+    icon(Danmaku(), size.mid).glass(false),
   );
 
   const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
@@ -63,13 +63,15 @@ export default ({ player }) => {
   );
 
   const symbolButton = (symbol, action, label, side = size.skip) => Button(
-    Icon(symbol).size(compact ? 22 : 26).color(color.icons).frame({ width: side, height: side }),
+    Icon(symbol).size(compact ? 18 : 20).color(color.icons).frame({ width: side, height: side }),
     action, { label },
   );
   const bottomRow = HStack({ spacing: 0 },
     videoInfo, Spacer(),
-    symbolButton("forward.end.fill", () => player.next(), "下一集", size.list),
-    symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
+    HStack({ spacing: compact ? 10 : 14 },
+      symbolButton("forward.end.fill", () => player.next(), "下一集", size.list),
+      symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
+    ),
   );
 
   const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, timeline, bottomRow);
