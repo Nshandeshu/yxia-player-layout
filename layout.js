@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "12";
+export const version = "13";
 
 // ---- How it looks. Change these first. ----
 
@@ -91,7 +91,8 @@ export default ({ player }) => {
   // Subtitles is orange while they show, so it keeps its own colour.
   const choices = () => [
     HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44), Subtitles().size(44),
-      icon(Speed(), size.choices), icon(Rotate(), size.choices)).glass(glass.choices),
+      inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace() : icon(Speed(), size.choices),
+      icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
@@ -106,12 +107,13 @@ export default ({ player }) => {
   if (look.badges.tiles !== null) badges.glass(look.badges.tiles);
   const badgesBesidePlay = compactTimeline;
   const withPlay = content => {
+    if (inline) return content;
     const button = play().padding({ left: bottom === "timeline" ? 23 : 0 });
     const playRow = badgesBesidePlay
       ? HStack({ spacing: 0, align: "center" }, button, Spacer(), badges.hidesWhileScrubbing())
       : button;
     return ZStack({ align: "bottomLeading" }, content,
-      playRow.padding({ bottom: compactTimeline ? 56 : 72 }));
+      playRow.padding({ bottom: compactTimeline ? (upright ? 56 : 58) : 72 }));
   };
 
   // In each, the names go when the row is too narrow for them.
