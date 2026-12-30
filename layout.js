@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "16";
+export const version = "17";
 
 // ---- How it looks. Change these first. ----
 
@@ -88,12 +88,12 @@ export default ({ player }) => {
   // ---- The bottom: the seek bar and the buttons by it ----
 
   const lists = names => HStack({ spacing: gap.lists },
-    [Next(), Episodes({ names }), Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
+    [Next(), Episodes({ names: false }), Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
   ).glass(glass.lists);
   // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
     HStack({ spacing: bottom === "timeline" && !inline ? look.fullScreenButtonGap : gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
-      inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace() : icon(Speed(), size.choices),
+      inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace().opacity(0.95) : icon(Speed(), size.choices),
       icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
@@ -104,7 +104,7 @@ export default ({ player }) => {
   const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
   // Play/pause floats above the time readout, centred over it.
-  const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace();
+  const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace().opacity(0.95);
   const badges = Tags({ look: look.badges.look, show: look.badges.show }).size(look.badges.size);
   if (look.badges.tiles !== null) badges.glass(look.badges.tiles);
   const badgesBesidePlay = compactTimeline;
