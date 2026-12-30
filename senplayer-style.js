@@ -3,38 +3,37 @@
 // No previous, play/pause or subtitle shortcut; subtitle playback is unchanged.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.7";
+export const version = "5.8";
 
 const look = {
-  size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
+  size: { back: 44, top: 46, rotate: 38, danmaku: 44, inlinePlay: 40, fullScreen: 38, list: 38, symbol: 18 },
   color: { icons: null, played: "#ffffff", track: "#ffffff40" },
   time: [13, "medium"],
-  seekBar: { thickness: 3, knob: 10 },
+  seekBar: { thickness: 4, knob: 14 },
   margin: { top: 14, bottom: 14, horizontal: 22 },
   shade: { top: 110, bottom: 170 },
 };
 
 export default ({ player }) => {
   const compact = player.upright || player.inline;
-  const size = compact ? { top: 34, mid: 34, play: 40, skip: 36, lock: 34, list: 34 } : look.size;
-  const { color } = look;
+  const { color, size } = look;
   const icon = (part, side) => part.size(side).color(color.icons);
 
   // Page playback has its own compact layout, separate from both full-screen orientations.
   if (player.inline) {
     const top = HStack({ spacing: 8 },
-      icon(Back(), size.top).glass(false), Spacer(),
+      icon(Back(), size.back).glass(false), Spacer(),
       icon(PictureInPicture(), size.top).glass(false),
       icon(Settings(), size.top).glass(false),
     ).topBar();
     const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
       .font(...look.time).color(color.played).glass(false);
     const next = Button(
-      Icon("list.bullet.play").size(18).color(color.icons).frame({ width: 34, height: 34 }),
+      Icon("list.bullet.play").size(size.symbol).color(color.icons).frame({ width: size.list, height: size.list }),
       () => player.next(), { label: "下一集" },
     );
     const buttons = HStack({ spacing: 10 }, next,
-      icon(PlayPause(), 34).glass(false), icon(FullScreen(), 34).glass(false),
+      icon(PlayPause(), size.inlinePlay).glass(false), icon(FullScreen(), size.fullScreen).glass(false),
     );
     const timeline = ZStack({ align: "top" }, bar,
       HStack({ spacing: 0 }, Spacer(), buttons).height(36).hidesWhileScrubbing(),
@@ -54,7 +53,7 @@ export default ({ player }) => {
   );
 
   const topBar = HStack({ spacing: compact ? 10 : 16 },
-    icon(Back(), size.top).glass(false),
+    icon(Back(), size.back).glass(false),
     Spacer(),
     Status(),
     icon(PictureInPicture(), size.top).glass(false),
@@ -67,9 +66,9 @@ export default ({ player }) => {
       : ["decoding", "codec", "resolution", "frameRate", "bitrate"],
   }).size(compact ? 11 : 13).glass(false);
   const tools = HStack({ spacing: compact ? 8 : 16 },
-    icon(Audio(), size.mid).glass(false),
-    icon(Rotate(), size.mid).glass(false),
-    icon(Danmaku(), size.mid).glass(false),
+    icon(Audio(), size.top).glass(false),
+    icon(Rotate(), size.rotate).glass(false),
+    icon(Danmaku(), size.danmaku).glass(false),
   );
 
   const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
@@ -79,15 +78,15 @@ export default ({ player }) => {
     HStack({ spacing: 0 }, Spacer(), tools).height(36).hidesWhileScrubbing(),
   );
 
-  const symbolButton = (symbol, action, label, side = size.skip) => Button(
-    Icon(symbol).size(compact ? 18 : 20).color(color.icons).frame({ width: side, height: side }),
+  const symbolButton = (symbol, action, label) => Button(
+    Icon(symbol).size(size.symbol).color(color.icons).frame({ width: size.list, height: size.list }),
     action, { label },
   );
   const bottomRow = HStack({ spacing: 0 },
     videoInfo, Spacer(),
     HStack({ spacing: compact ? 10 : 14 },
-      symbolButton("forward.end.fill", () => player.next(), "下一集", size.list),
-      symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
+      symbolButton("forward.end.fill", () => player.next(), "下一集"),
+      symbolButton("list.bullet", () => player.episodes(), "选集"),
     ),
   );
 
