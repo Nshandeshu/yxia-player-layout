@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "5";
+export const version = "6";
 
 // ---- How it looks. Change these first. ----
 
@@ -90,24 +90,16 @@ export default ({ player }) => {
   ).glass(glass.lists);
   // Subtitles is orange while they show, so it keeps its own colour.
   const choices = () => [
-    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44), Subtitles().size(44),
+    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(PlayPause(), inline ? size.inlinePlay : 44).keepsPlace(), icon(Danmaku(), 44), Subtitles().size(44),
       icon(Speed(), size.choices), icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
 
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
-  // If the layout offers the time as its own part, put play/pause right after it so it follows
-  // the readout's width as digits grow; otherwise fall back to a fixed offset over the bar.
-  const hasTime = typeof Time === "function";
-  const bar = SeekBar({ timeRow: hasTime ? false : !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
+  const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
-  const play = () => icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace();
-  const barRow = hasTime
-    ? VStack({ spacing: 2, align: "leading" },
-        HStack({ spacing: gap.rows }, Time().font(...look.time).color(color.played).glass(glass.time), play()),
-        bar)
-    : ZStack({ align: "leading" }, bar, play().padding({ leading: 92 }));
+  const barRow = bar;
 
   // In each, the names go when the row is too narrow for them.
   let controls;
@@ -120,7 +112,7 @@ export default ({ player }) => {
     controls = VStack({ spacing: gap.rows }, barRow, ReplayBar(), Rectangle().fill("clear").height(rowHeight).overlay(row));
   } else if (bottom === "replay") {
     const row = names => HStack({ spacing: gap.rows, align: "bottom" },
-      play(), ReplayBar(), HStack({ spacing: gap.rows }, lists(names), choices()).hidesWhileScrubbing());
+      ReplayBar(), HStack({ spacing: gap.rows }, lists(names), choices()).hidesWhileScrubbing());
     controls = ViewThatFits(row(true), row(false));
   } else {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
