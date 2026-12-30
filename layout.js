@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "15";
+export const version = "16";
 
 // ---- How it looks. Change these first. ----
 
@@ -37,6 +37,7 @@ const look = {
   logo: 1,                   // times its usual size
   margin: 16, inlineMargin: 8,
   landscapeBottomInset: 12,  // extra inset on each side; not video-boundary detection
+  fullScreenButtonGap: -6,   // tighten built-in button padding without shrinking symbols
   gap: { toolbar: 0, lists: 0, middle: 20, rows: 8 },
   shade: { top: 150, bottom: 150, inlineTop: 70, inlineBottom: 80 },
 };
@@ -91,7 +92,7 @@ export default ({ player }) => {
   ).glass(glass.lists);
   // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
-    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
+    HStack({ spacing: bottom === "timeline" && !inline ? look.fullScreenButtonGap : gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
       inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace() : icon(Speed(), size.choices),
       icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
@@ -134,7 +135,7 @@ export default ({ player }) => {
     controls = ViewThatFits(row(true), row(false));
   } else {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
-    const row = names => HStack({ spacing: gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
+    const row = names => HStack({ spacing: compactTimeline ? 0 : gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
     const buttons = ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing();
     // Keep the native time readout: timeRow:false changes height, not its visibility.
     // Anchor buttons to that row in both full-screen orientations.
