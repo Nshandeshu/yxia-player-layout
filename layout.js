@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "18";
+export const version = "19";
 
 // ---- How it looks. Change these first. ----
 
@@ -54,13 +54,14 @@ export default ({ player }) => {
   // ---- The top: Back, the title, and the buttons in one capsule ----
 
   const toolbar = audio => HStack({ spacing: gap.toolbar },
-    Status(),
-    [AirPlay(), PictureSize(), PictureAspect(), Favorite(), PictureInPicture(), ChangeSource(), SkipIntro(), audio && Audio(), Settings()]
+    !inline && upright ? TitleStatus() : Status(),
+    [AirPlay(), inline && PictureSize(), PictureAspect(), Favorite(), PictureInPicture(), ChangeSource(),
+      (inline || !upright) && SkipIntro(), audio && Audio(), Settings()]
       .filter(Boolean).map(part => icon(part, size.toolbar)),
   ).glass(glass.toolbar);
   const back = () => icon(Back(), size.back).glass(glass.back);
 
-  const title = () => HStack({ spacing: 12 }, Title().font(...look.title).color(color.title), Spacer(), TitleStatus());
+  const title = () => HStack({ spacing: 12 }, Title().font(...look.title).color(color.title), Spacer(), inline && TitleStatus());
 
   // One row when it fits. Else the title gets a row to itself; on the narrowest screens the buttons do, and Back
   // stands beside the title.
@@ -96,7 +97,7 @@ export default ({ player }) => {
   // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
     HStack({ spacing: bottom === "timeline" && !inline ? look.fullScreenButtonGap : gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
-      inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace().opacity(0.95) : icon(Speed(), size.choices),
+      inline && icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace().opacity(0.95),
       icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
