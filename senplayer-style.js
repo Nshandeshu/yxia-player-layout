@@ -1,9 +1,9 @@
 // SenPlayer Style — bottom controls arranged from the supplied reference screenshot.
-// Top-right: settings replaces speed. Audio / subtitles / danmaku share the native time row.
-// Bottom row: video information (left), transport centred, rotate / episodes (right).
+// Transport sits in its own centred row above the native timeline.
+// Audio / subtitles / rotate share the time row; bottom: video information and danmaku / episodes.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.2";
+export const version = "5.3";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -52,7 +52,7 @@ export default ({ player }) => {
   const tools = HStack({ spacing: compact ? 8 : 16 },
     icon(Audio(), size.mid).glass(false),
     icon(Subtitles(), size.mid).glass(false),
-    icon(Danmaku(), size.mid).glass(false),
+    icon(Rotate(), size.mid).glass(false),
   );
 
   const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
@@ -72,17 +72,14 @@ export default ({ player }) => {
     symbolButton("forward.end.fill", () => player.next(), "下一集"),
   ).hidesWhileScrubbing();
 
-  // Separate overlay: the transport stays at the screen's centre regardless of side-button widths.
-  const bottomRow = ZStack(
-    HStack({ spacing: 0 },
-      videoInfo, Spacer(),
-      icon(Rotate(), size.list).glass(false),
-      symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
-    ),
-    transport,
+  const transportRow = HStack({ spacing: 0 }, Spacer(), transport, Spacer());
+  const bottomRow = HStack({ spacing: 0 },
+    videoInfo, Spacer(),
+    icon(Danmaku(), size.list).glass(false),
+    symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
   );
 
-  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, timeline, bottomRow);
+  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, transportRow, timeline, bottomRow);
 
   return ZStack(
     Shade("top", look.shade.top),
