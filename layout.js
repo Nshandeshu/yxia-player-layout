@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "14";
+export const version = "15";
 
 // ---- How it looks. Change these first. ----
 
@@ -89,9 +89,9 @@ export default ({ player }) => {
   const lists = names => HStack({ spacing: gap.lists },
     [Next(), Episodes({ names }), Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
   ).glass(glass.lists);
-  // Subtitles is orange while they show, so it keeps its own colour.
+  // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
-    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44), Subtitles().size(44),
+    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
       inline ? icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace() : icon(Speed(), size.choices),
       icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
@@ -113,8 +113,8 @@ export default ({ player }) => {
     const playRow = badgesBesidePlay
       ? HStack({ spacing: 0, align: "center" }, button, Spacer(), badges.hidesWhileScrubbing())
       : button;
-    // Landscape: move Play and video tags together below the native seek bar.
-    if (compactTimeline && !upright) return VStack({ spacing: 4 }, content, playRow);
+    // Both full-screen orientations: Play and video tags below the native seek bar.
+    if (compactTimeline) return VStack({ spacing: 4 }, content, playRow);
     return ZStack({ align: "bottomLeading" }, content,
       playRow.padding({ bottom: compactTimeline ? 56 : 72 }));
   };
