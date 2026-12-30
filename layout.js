@@ -91,7 +91,7 @@ export default ({ player }) => {
   ).glass(glass.lists);
   // Subtitles is orange while they show, so it keeps its own colour.
   const choices = () => [
-    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), size.choices), Subtitles().size(size.choices),
+    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44), Subtitles().size(44),
       icon(Speed(), size.choices), icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
