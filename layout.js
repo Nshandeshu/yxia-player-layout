@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "8";
+export const version = "11";
 
 // ---- How it looks. Change these first. ----
 
@@ -95,13 +95,24 @@ export default ({ player }) => {
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
+  const compactTimeline = bottom === "timeline" && !upright && !inline;
 
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
-  const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
+  const bar = SeekBar({ timeRow: !compactTimeline && !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
   // Play/pause floats above the time readout, centred over it.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace();
-  const barRow = ZStack({ align: "bottomLeading" }, bar, play().padding({ leading: 18, bottom: 72 }));
+  const badges = Tags({ look: look.badges.look, show: look.badges.show }).size(look.badges.size);
+  if (look.badges.tiles !== null) badges.glass(look.badges.tiles);
+  const badgesBesidePlay = bottom === "timeline" && !upright && !inline;
+  const withPlay = content => {
+    const button = play().padding({ left: bottom === "timeline" ? 23 : 0 });
+    const playRow = badgesBesidePlay
+      ? HStack({ spacing: 0, align: "center" }, button, Spacer(), badges.hidesWhileScrubbing())
+      : button;
+    return ZStack({ align: "bottomLeading" }, content,
+      playRow.padding({ bottom: compactTimeline ? 56 : 72 }));
+  };
 
   // In each, the names go when the row is too narrow for them.
   let controls;
@@ -111,7 +122,7 @@ export default ({ player }) => {
       HStack({ spacing: gap.rows }, lists(true), Spacer(), choices()),
       ZStack(lists(false).align("leading"), HStack({ spacing: gap.rows }, choices()).align("trailing")),
     ).hidesWhileScrubbing();
-    controls = VStack({ spacing: gap.rows }, barRow, ReplayBar(), Rectangle().fill("clear").height(rowHeight).overlay(row));
+    controls = VStack({ spacing: gap.rows }, withPlay(bar), ReplayBar(), Rectangle().fill("clear").height(rowHeight).overlay(row));
   } else if (bottom === "replay") {
     const row = names => HStack({ spacing: gap.rows, align: "bottom" },
       ReplayBar(), HStack({ spacing: gap.rows }, lists(names), choices()).hidesWhileScrubbing());
@@ -119,14 +130,22 @@ export default ({ player }) => {
   } else {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
     const row = names => HStack({ spacing: gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
-    controls = ZStack({ align: "top" }, barRow, ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing());
+    const buttons = ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing();
+    // Anchor the buttons to the time row before Play adds height above it.
+    // Separate the time from the native seek bar so only the two control rows move.
+    const time = () => HStack({ spacing: 4 }, Text(player.time), Text("/"), Text(player.duration))
+      .font(...look.time).color(color.played).glass(glass.time);
+    const compactRow = names => HStack({ spacing: gap.rows }, time(), Spacer(), lists(names), choices())
+      .height(44).hidesWhileScrubbing();
+    controls = compactTimeline
+      ? withPlay(ZStack({ align: "bottomLeading" }, bar,
+          ViewThatFits(compactRow(true), compactRow(false)).padding({ bottom: 26 })))
+      : bottom === "timeline" ? withPlay(ZStack({ align: "top" }, bar, buttons))
+      : ZStack({ align: "top" }, withPlay(bar), buttons);
   }
 
-  const badges = Tags({ look: look.badges.look, show: look.badges.show }).size(look.badges.size);
-  if (look.badges.tiles !== null) badges.glass(look.badges.tiles);
-
   const below = VStack({ spacing: 2 },
-    HStack({ spacing: 0, align: "bottom" }, Logo().scale(look.logo), Spacer(), badges).hidesWhileScrubbing(),
+    HStack({ spacing: 0, align: "bottom" }, Logo().scale(look.logo), Spacer(), !badgesBesidePlay && badges).hidesWhileScrubbing(),
     controls,
   );
 
