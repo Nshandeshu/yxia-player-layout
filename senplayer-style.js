@@ -3,7 +3,7 @@
 // No previous, play/pause or subtitle shortcut; subtitle playback is unchanged.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.6";
+export const version = "5.7";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -47,27 +47,18 @@ export default ({ player }) => {
   }
 
   const statusRow = HStack({ spacing: 12 },
-    Status(),
     Spacer(),
     Title().font(15, "semibold"),
     Spacer(),
     TitleStatus(),
   );
 
-  const topBar = compact ? HStack({ spacing: 4 },
-    icon(Back(), size.top),
+  const topBar = HStack({ spacing: compact ? 10 : 16 },
+    icon(Back(), size.top).glass(false),
     Spacer(),
-    icon(FullScreen(), size.top),
-    icon(Settings(), size.top),
-  ) : HStack({ spacing: 6 },
-    icon(Back(), size.top),
-    icon(AirPlay(), size.top),
-    icon(ChangeSource(), size.top),
-    Spacer(),
-    icon(PictureInPicture(), size.top),
-    icon(SaveFrame(), size.top),
-    icon(FullScreen(), size.top),
-    icon(Settings(), size.top),
+    Status(),
+    icon(PictureInPicture(), size.top).glass(false),
+    icon(Settings(), size.top).glass(false),
   );
 
   const videoInfo = Tags({
