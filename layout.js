@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "21";
+export const version = "22";
 
 // ---- How it looks. Change these first. ----
 
@@ -37,7 +37,7 @@ const look = {
   logo: 1,                   // times its usual size
   margin: 16, inlineMargin: 8,
   landscapeBottomInset: 12,  // extra inset on each side; not video-boundary detection
-  fullScreenButtonPitch: 46, // centre-to-centre target on the full-screen timeline
+  fullScreenButtonPitch: 48, // centre-to-centre target on the full-screen timeline
   gap: { toolbar: 0, lists: 0, middle: 20, rows: 8 },
   shade: { top: 150, bottom: 150, inlineTop: 70, inlineBottom: 80 },
 };
