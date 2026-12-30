@@ -1,9 +1,9 @@
 // SenPlayer Style — bottom controls arranged from the supplied reference screenshot.
-// Transport sits in its own centred row above the native timeline.
-// Audio / subtitles / rotate share the time row; bottom: video information and danmaku / episodes.
+// Audio / danmaku / rotate share the time row; bottom: video information and next / episodes.
+// No previous, play/pause or subtitle shortcut; subtitle playback is unchanged.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.3";
+export const version = "5.4";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -51,7 +51,7 @@ export default ({ player }) => {
   }).size(compact ? 11 : 13).glass(false);
   const tools = HStack({ spacing: compact ? 8 : 16 },
     icon(Audio(), size.mid).glass(false),
-    icon(Subtitles(), size.mid).glass(false),
+    icon(Danmaku(), size.mid).glass(false),
     icon(Rotate(), size.mid).glass(false),
   );
 
@@ -66,20 +66,13 @@ export default ({ player }) => {
     Icon(symbol).size(compact ? 22 : 26).color(color.icons).frame({ width: side, height: side }),
     action, { label },
   );
-  const transport = HStack({ spacing: player.inline ? 18 : player.upright ? 30 : 26 },
-    symbolButton("backward.end.fill", () => player.previous(), "上一集"),
-    icon(PlayPause(), size.play).glass(false).keepsPlace(),
-    symbolButton("forward.end.fill", () => player.next(), "下一集"),
-  ).hidesWhileScrubbing();
-
-  const transportRow = HStack({ spacing: 0 }, Spacer(), transport, Spacer());
   const bottomRow = HStack({ spacing: 0 },
     videoInfo, Spacer(),
-    icon(Danmaku(), size.list).glass(false),
+    symbolButton("forward.end.fill", () => player.next(), "下一集", size.list),
     symbolButton("list.bullet", () => player.episodes(), "选集", size.list),
   );
 
-  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, transportRow, timeline, bottomRow);
+  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, timeline, bottomRow);
 
   return ZStack(
     Shade("top", look.shade.top),
