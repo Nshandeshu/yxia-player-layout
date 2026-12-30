@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "7";
+export const version = "8";
 
 // ---- How it looks. Change these first. ----
 
@@ -101,7 +101,7 @@ export default ({ player }) => {
     .font(...look.time).color(color.played).glass(glass.time);
   // Play/pause floats above the time readout, centred over it.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace();
-  const barRow = ZStack({ align: "bottomLeading" }, bar, play().padding({ leading: 18, bottom: 34 }));
+  const barRow = ZStack({ align: "bottomLeading" }, bar, play().padding({ leading: 18, bottom: 72 }));
 
   // In each, the names go when the row is too narrow for them.
   let controls;
