@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "2";
+export const version = "3";
 
 // ---- How it looks. Change these first. ----
 
@@ -101,7 +101,7 @@ export default ({ player }) => {
     .font(...look.time).color(color.played).glass(glass.time);
   // Play/pause sits at the seek bar's left end instead of the middle.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace();
-  const barRow = HStack({ spacing: gap.rows }, play(), bar);
+  const barRow = HStack({ spacing: gap.rows, align: "bottom" }, play(), bar);
 
   // In each, the names go when the row is too narrow for them.
   let controls;
