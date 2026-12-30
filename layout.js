@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "3";
+export const version = "4";
 
 // ---- How it looks. Change these first. ----
 
@@ -99,9 +99,9 @@ export default ({ player }) => {
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
   const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
-  // Play/pause sits at the seek bar's left end instead of the middle.
+  // Play/pause sits just right of the time readout, above the seek bar, instead of the middle.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace();
-  const barRow = HStack({ spacing: gap.rows, align: "bottom" }, play(), bar);
+  const barRow = ZStack({ align: "leading" }, bar, play().padding({ leading: 92 }));
 
   // In each, the names go when the row is too narrow for them.
   let controls;
