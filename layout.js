@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "17";
+export const version = "18";
 
 // ---- How it looks. Change these first. ----
 
@@ -87,8 +87,11 @@ export default ({ player }) => {
 
   // ---- The bottom: the seek bar and the buttons by it ----
 
+  // Same symbol and point size as the native Episodes button; label is for VoiceOver only.
   const lists = names => HStack({ spacing: gap.lists },
-    [Next(), Episodes({ names: false }), Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
+    [Next(), Button(Icon("rectangle.stack").size(14 * size.lists / 36).color(color.icons).frame({ width: 44, height: size.lists }),
+      () => player.episodes(), { label: "选集" }),
+      Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
   ).glass(glass.lists);
   // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
