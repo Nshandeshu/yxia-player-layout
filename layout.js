@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "20";
+export const version = "21";
 
 // ---- How it looks. Change these first. ----
 
@@ -37,7 +37,7 @@ const look = {
   logo: 1,                   // times its usual size
   margin: 16, inlineMargin: 8,
   landscapeBottomInset: 12,  // extra inset on each side; not video-boundary detection
-  fullScreenButtonPitch: 44, // centre-to-centre target on the full-screen timeline
+  fullScreenButtonPitch: 46, // centre-to-centre target on the full-screen timeline
   gap: { toolbar: 0, lists: 0, middle: 20, rows: 8 },
   shade: { top: 150, bottom: 150, inlineTop: 70, inlineBottom: 80 },
 };
@@ -142,7 +142,8 @@ export default ({ player }) => {
     controls = ViewThatFits(row(true), row(false));
   } else {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
-    const row = names => HStack({ spacing: compactTimeline ? 0 : gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
+    const row = names => HStack({ spacing: compactTimeline ? 0 : gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(),
+      compactTimeline ? lists(names).padding({ right: look.fullScreenButtonPitch - 44 }) : lists(names), choices());
     const buttons = ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing();
     // Keep the native time readout: timeRow:false changes height, not its visibility.
     // Anchor buttons to that row in both full-screen orientations.
