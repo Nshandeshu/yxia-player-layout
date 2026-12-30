@@ -3,7 +3,7 @@
 // No previous, play/pause or subtitle shortcut; subtitle playback is unchanged.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.5";
+export const version = "5.6";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -20,6 +20,32 @@ export default ({ player }) => {
   const { color } = look;
   const icon = (part, side) => part.size(side).color(color.icons);
 
+  // Page playback has its own compact layout, separate from both full-screen orientations.
+  if (player.inline) {
+    const top = HStack({ spacing: 8 },
+      icon(Back(), size.top).glass(false), Spacer(),
+      icon(PictureInPicture(), size.top).glass(false),
+      icon(Settings(), size.top).glass(false),
+    ).topBar();
+    const bar = SeekBar({ timeRow: true, track: color.track, ...look.seekBar })
+      .font(...look.time).color(color.played).glass(false);
+    const next = Button(
+      Icon("list.bullet.play").size(18).color(color.icons).frame({ width: 34, height: 34 }),
+      () => player.next(), { label: "下一集" },
+    );
+    const buttons = HStack({ spacing: 10 }, next,
+      icon(PlayPause(), 34).glass(false), icon(FullScreen(), 34).glass(false),
+    );
+    const timeline = ZStack({ align: "top" }, bar,
+      HStack({ spacing: 0 }, Spacer(), buttons).height(36).hidesWhileScrubbing(),
+    );
+    return ZStack(
+      Shade("top", 70), Shade("bottom", 100),
+      ZStack(top.align("topTrailing"), timeline.align("bottomTrailing"))
+        .padding({ top: 8, bottom: 8, horizontal: 12 }),
+    );
+  }
+
   const statusRow = HStack({ spacing: 12 },
     Status(),
     Spacer(),
@@ -31,8 +57,8 @@ export default ({ player }) => {
   const topBar = compact ? HStack({ spacing: 4 },
     icon(Back(), size.top),
     Spacer(),
-    icon(Settings(), size.top),
     icon(FullScreen(), size.top),
+    icon(Settings(), size.top),
   ) : HStack({ spacing: 6 },
     icon(Back(), size.top),
     icon(AirPlay(), size.top),
@@ -40,8 +66,8 @@ export default ({ player }) => {
     Spacer(),
     icon(PictureInPicture(), size.top),
     icon(SaveFrame(), size.top),
-    icon(Settings(), size.top),
     icon(FullScreen(), size.top),
+    icon(Settings(), size.top),
   );
 
   const videoInfo = Tags({
