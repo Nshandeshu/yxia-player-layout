@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "13";
+export const version = "14";
 
 // ---- How it looks. Change these first. ----
 
@@ -36,6 +36,7 @@ const look = {
   liveBadge: 12,
   logo: 1,                   // times its usual size
   margin: 16, inlineMargin: 8,
+  landscapeBottomInset: 12,  // extra inset on each side; not video-boundary detection
   gap: { toolbar: 0, lists: 0, middle: 20, rows: 8 },
   shade: { top: 150, bottom: 150, inlineTop: 70, inlineBottom: 80 },
 };
@@ -112,8 +113,10 @@ export default ({ player }) => {
     const playRow = badgesBesidePlay
       ? HStack({ spacing: 0, align: "center" }, button, Spacer(), badges.hidesWhileScrubbing())
       : button;
+    // Landscape: move Play and video tags together below the native seek bar.
+    if (compactTimeline && !upright) return VStack({ spacing: 4 }, content, playRow);
     return ZStack({ align: "bottomLeading" }, content,
-      playRow.padding({ bottom: compactTimeline ? (upright ? 56 : 58) : 72 }));
+      playRow.padding({ bottom: compactTimeline ? 56 : 72 }));
   };
 
   // In each, the names go when the row is too narrow for them.
@@ -142,7 +145,9 @@ export default ({ player }) => {
 
   const below = VStack({ spacing: 2 },
     HStack({ spacing: 0, align: "bottom" }, Logo().scale(look.logo), Spacer(), !badgesBesidePlay && badges).hidesWhileScrubbing(),
-    controls,
+    compactTimeline && !upright
+      ? controls.padding({ left: look.landscapeBottomInset, right: look.landscapeBottomInset })
+      : controls,
   );
 
   // ---- All of it ----
