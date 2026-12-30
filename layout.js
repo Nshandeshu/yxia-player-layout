@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "6";
+export const version = "7";
 
 // ---- How it looks. Change these first. ----
 
@@ -90,7 +90,7 @@ export default ({ player }) => {
   ).glass(glass.lists);
   // Subtitles is orange while they show, so it keeps its own colour.
   const choices = () => [
-    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(PlayPause(), inline ? size.inlinePlay : 44).keepsPlace(), icon(Danmaku(), 44), Subtitles().size(44),
+    HStack({ spacing: gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44), Subtitles().size(44),
       icon(Speed(), size.choices), icon(Rotate(), size.choices)).glass(glass.choices),
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
@@ -99,7 +99,9 @@ export default ({ player }) => {
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
   const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
-  const barRow = bar;
+  // Play/pause floats above the time readout, centred over it.
+  const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace();
+  const barRow = ZStack({ align: "bottomLeading" }, bar, play().padding({ leading: 18, bottom: 34 }));
 
   // In each, the names go when the row is too narrow for them.
   let controls;
