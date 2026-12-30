@@ -18,8 +18,8 @@ const look = {
   },
   // How large the buttons are, in points.
   size: {
-    back: 44, toolbar: 46, play: 68, skip: 52, lists: 38, choices: 38, fullScreen: 38, lock: 44, saveFrame: 44,
-    inlinePlay: 50, inlineSkip: 40,      // in a video's page
+    back: 44, toolbar: 46, play: 44, skip: 52, lists: 38, choices: 38, fullScreen: 38, lock: 44, saveFrame: 44,
+    inlinePlay: 40, inlineSkip: 40,      // in a video's page
   },
   // null is the usual colour: white, and red for LIVE.
   color: { icons: null, title: null, played: "#ffffff", track: "#ffffff40", live: null },
@@ -80,7 +80,6 @@ export default ({ player }) => {
 
   const middle = HStack({ spacing: player.channelSteps ? (player.transport ? 28 : 60) : gap.middle },
     icon(SkipBack(), inline ? size.inlineSkip : size.skip).glass(glass.middle),
-    icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace(),
     icon(SkipForward(), inline ? size.inlineSkip : size.skip).glass(glass.middle),
   );
 
@@ -100,6 +99,9 @@ export default ({ player }) => {
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
   const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
+  // Play/pause sits at the seek bar's left end instead of the middle.
+  const play = () => icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace();
+  const barRow = HStack({ spacing: gap.rows }, play(), bar);
 
   // In each, the names go when the row is too narrow for them.
   let controls;
@@ -109,15 +111,15 @@ export default ({ player }) => {
       HStack({ spacing: gap.rows }, lists(true), Spacer(), choices()),
       ZStack(lists(false).align("leading"), HStack({ spacing: gap.rows }, choices()).align("trailing")),
     ).hidesWhileScrubbing();
-    controls = VStack({ spacing: gap.rows }, bar, ReplayBar(), Rectangle().fill("clear").height(rowHeight).overlay(row));
+    controls = VStack({ spacing: gap.rows }, barRow, ReplayBar(), Rectangle().fill("clear").height(rowHeight).overlay(row));
   } else if (bottom === "replay") {
     const row = names => HStack({ spacing: gap.rows, align: "bottom" },
-      ReplayBar(), HStack({ spacing: gap.rows }, lists(names), choices()).hidesWhileScrubbing());
+      play(), ReplayBar(), HStack({ spacing: gap.rows }, lists(names), choices()).hidesWhileScrubbing());
     controls = ViewThatFits(row(true), row(false));
   } else {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
     const row = names => HStack({ spacing: gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
-    controls = ZStack({ align: "top" }, bar, ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing());
+    controls = ZStack({ align: "top" }, barRow, ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing());
   }
 
   const badges = Tags({ look: look.badges.look, show: look.badges.show }).size(look.badges.size);
