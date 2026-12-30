@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "11";
+export const version = "12";
 
 // ---- How it looks. Change these first. ----
 
@@ -47,7 +47,7 @@ export default ({ player }) => {
   const { glass, size, color, gap } = look;
   const icon = (part, side) => part.size(side).color(color.icons);
   // Held upright, the buttons have a row of their own under the seek bar, except beside a live channel's badge.
-  const ownRow = upright && !inline && bottom !== "live";
+  const ownRow = upright && !inline && bottom !== "live" && bottom !== "timeline";
 
   // ---- The top: Back, the title, and the buttons in one capsule ----
 
@@ -95,16 +95,16 @@ export default ({ player }) => {
     icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
-  const compactTimeline = bottom === "timeline" && !upright && !inline;
+  const compactTimeline = bottom === "timeline" && !inline;
 
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
-  const bar = SeekBar({ timeRow: !compactTimeline && !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
+  const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
   // Play/pause floats above the time readout, centred over it.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : 44).glass(glass.middle).keepsPlace();
   const badges = Tags({ look: look.badges.look, show: look.badges.show }).size(look.badges.size);
   if (look.badges.tiles !== null) badges.glass(look.badges.tiles);
-  const badgesBesidePlay = bottom === "timeline" && !upright && !inline;
+  const badgesBesidePlay = compactTimeline;
   const withPlay = content => {
     const button = play().padding({ left: bottom === "timeline" ? 23 : 0 });
     const playRow = badgesBesidePlay
@@ -131,16 +131,10 @@ export default ({ player }) => {
     // In the seek bar's own row, over the bar; or beside a live channel's badge.
     const row = names => HStack({ spacing: gap.rows }, LiveBadge().size(look.liveBadge).color(color.live), Spacer(), lists(names), choices());
     const buttons = ViewThatFits(row(true), row(false)).height(rowHeight).hidesWhileScrubbing();
-    // Anchor the buttons to the time row before Play adds height above it.
-    // Separate the time from the native seek bar so only the two control rows move.
-    const time = () => HStack({ spacing: 4 }, Text(player.time), Text("/"), Text(player.duration))
-      .font(...look.time).color(color.played).glass(glass.time);
-    const compactRow = names => HStack({ spacing: gap.rows }, time(), Spacer(), lists(names), choices())
-      .height(44).hidesWhileScrubbing();
-    controls = compactTimeline
-      ? withPlay(ZStack({ align: "bottomLeading" }, bar,
-          ViewThatFits(compactRow(true), compactRow(false)).padding({ bottom: 26 })))
-      : bottom === "timeline" ? withPlay(ZStack({ align: "top" }, bar, buttons))
+    // Keep the native time readout: timeRow:false changes height, not its visibility.
+    // Anchor buttons to that row in both full-screen orientations.
+    controls = bottom === "timeline"
+      ? withPlay(ZStack({ align: "top" }, bar, buttons))
       : ZStack({ align: "top" }, withPlay(bar), buttons);
   }
 
