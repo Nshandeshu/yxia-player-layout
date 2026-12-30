@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "19";
+export const version = "20";
 
 // ---- How it looks. Change these first. ----
 
@@ -37,7 +37,7 @@ const look = {
   logo: 1,                   // times its usual size
   margin: 16, inlineMargin: 8,
   landscapeBottomInset: 12,  // extra inset on each side; not video-boundary detection
-  fullScreenButtonGap: -6,   // tighten built-in button padding without shrinking symbols
+  fullScreenButtonPitch: 44, // centre-to-centre target on the full-screen timeline
   gap: { toolbar: 0, lists: 0, middle: 20, rows: 8 },
   shade: { top: 150, bottom: 150, inlineTop: 70, inlineBottom: 80 },
 };
@@ -94,15 +94,18 @@ export default ({ player }) => {
       () => player.episodes(), { label: "选集" }),
       Channels({ names }), Guide({ names }), BackToLive({ names })].map(part => icon(part, size.lists)),
   ).glass(glass.lists);
+  const compactTimeline = bottom === "timeline" && !inline;
+  const toolGap = compactTimeline ? look.fullScreenButtonPitch - (44 + size.choices) / 2 : gap.lists;
+  const exitGap = compactTimeline ? look.fullScreenButtonPitch - (size.choices + size.fullScreen) / 2 : 0;
   // Hide the subtitle shortcut; this does not change subtitle playback settings.
   const choices = () => [
-    HStack({ spacing: bottom === "timeline" && !inline ? look.fullScreenButtonGap : gap.lists }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
+    HStack({ spacing: toolGap }, icon(Unmute(), size.choices), icon(Danmaku(), 44),
       inline && icon(PlayPause(), size.inlinePlay).glass(glass.middle).keepsPlace().opacity(0.95),
       icon(Rotate(), size.choices)).glass(glass.choices),
-    icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
+    compactTimeline ? icon(FullScreen(), size.fullScreen).glass(glass.fullScreen).padding({ left: exitGap })
+      : icon(FullScreen(), size.fullScreen).glass(glass.fullScreen),
   ];
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
-  const compactTimeline = bottom === "timeline" && !inline;
 
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
   const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
