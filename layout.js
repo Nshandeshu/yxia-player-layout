@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "1";
+export const version = "2";
 
 // ---- How it looks. Change these first. ----
 
