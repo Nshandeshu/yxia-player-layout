@@ -6,7 +6,7 @@
 
 export const name = "我的布局";
 export const author = "Nshandeshu";
-export const version = "4";
+export const version = "5";
 
 // ---- How it looks. Change these first. ----
 
@@ -97,11 +97,17 @@ export default ({ player }) => {
   const rowHeight = Math.max(size.lists, size.choices, size.fullScreen);
 
   // The time stands beside the bar (Settings › Playback): with the buttons elsewhere the bar needs one row only.
-  const bar = SeekBar({ timeRow: !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
+  // If the layout offers the time as its own part, put play/pause right after it so it follows
+  // the readout's width as digits grow; otherwise fall back to a fixed offset over the bar.
+  const hasTime = typeof Time === "function";
+  const bar = SeekBar({ timeRow: hasTime ? false : !(player.timeBeside && ownRow), track: color.track, ...look.seekBar })
     .font(...look.time).color(color.played).glass(glass.time);
-  // Play/pause sits just right of the time readout, above the seek bar, instead of the middle.
   const play = () => icon(PlayPause(), inline ? size.inlinePlay : size.play).glass(glass.middle).keepsPlace();
-  const barRow = ZStack({ align: "leading" }, bar, play().padding({ leading: 92 }));
+  const barRow = hasTime
+    ? VStack({ spacing: 2, align: "leading" },
+        HStack({ spacing: gap.rows }, Time().font(...look.time).color(color.played).glass(glass.time), play()),
+        bar)
+    : ZStack({ align: "leading" }, bar, play().padding({ leading: 92 }));
 
   // In each, the names go when the row is too narrow for them.
   let controls;
