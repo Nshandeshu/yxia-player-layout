@@ -18,7 +18,7 @@ const look = {
   },
   // How large the buttons are, in points.
   size: {
-    back: 44, toolbar: 44, play: 68, skip: 52, lists: 36, choices: 36, fullScreen: 36, lock: 44, saveFrame: 44,
+    back: 44, toolbar: 46, play: 68, skip: 52, lists: 38, choices: 38, fullScreen: 38, lock: 44, saveFrame: 44,
     inlinePlay: 50, inlineSkip: 40,      // in a video's page
   },
   // null is the usual colour: white, and red for LIVE.
