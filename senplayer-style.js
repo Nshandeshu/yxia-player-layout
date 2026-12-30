@@ -4,7 +4,7 @@
 // Bottom row: lock (left), transport centered, episodes (right). Thin seek bar, times at both ends.
 export const name = "SenPlayer Style (仿 SenPlayer)";
 export const author = "Community";
-export const version = "5.0";
+export const version = "5.1";
 
 const look = {
   size: { top: 40, mid: 40, play: 44, skip: 40, lock: 38, list: 40 },
@@ -49,7 +49,8 @@ export default ({ player }) => {
 
   const videoInfo = Tags({
     look: "plain",
-    show: ["decoding", "codec", "resolution", "frameRate", "bitrate"],
+    show: compact ? ["resolution", "frameRate", "bitrate"]
+      : ["decoding", "codec", "resolution", "frameRate", "bitrate"],
   }).size(compact ? 11 : 13).glass(false);
   const tools = HStack({ spacing: compact ? 8 : 16 },
     icon(Audio(), size.mid).glass(false),
@@ -69,7 +70,7 @@ export default ({ player }) => {
     Icon(symbol).size(compact ? 22 : 26).color(color.icons).frame({ width: side, height: side }),
     action, { label },
   );
-  const transport = HStack({ spacing: compact ? 18 : 26 },
+  const transport = HStack({ spacing: player.inline ? 18 : player.upright ? 30 : 26 },
     symbolButton("backward.end.fill", () => player.previous(), "上一集"),
     icon(PlayPause(), size.play).glass(false).keepsPlace(),
     symbolButton("forward.end.fill", () => player.next(), "下一集"),
@@ -84,7 +85,7 @@ export default ({ player }) => {
     transport,
   );
 
-  const below = VStack({ spacing: 10 }, aboveBar, bar, bottomRow);
+  const below = VStack({ spacing: player.upright && !player.inline ? 16 : 10 }, aboveBar, bar, bottomRow);
 
   return ZStack(
     Shade("top", look.shade.top),
@@ -92,6 +93,6 @@ export default ({ player }) => {
     ZStack(
       VStack({ spacing: 4 }, statusRow, topBar).topBar().align("topTrailing"),
       below.align("bottomTrailing"),
-    ).padding(look.margin),
+    ).padding({ ...look.margin, bottom: player.upright && !player.inline ? 30 : look.margin.bottom }),
   );
 };
